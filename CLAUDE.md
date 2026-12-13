@@ -30,6 +30,7 @@ All models run locally in LM Studio behind a provider interface, so Ollama or An
 - Every file path from the API goes through `safe_path`. Nothing outside the added roots is read or written.
 - File changes (rename, move, mkdir, rmdir of empty folders) go only through the journal, so they can be undone. Never delete files.
 - Generated file and folder names are in English. Chat answers use the question's language.
+- Never commit credentials. Use environment variables; only `.env.example` (fake values) is tracked. The gitleaks pre-commit hook and CI scan must pass.
 - Server binds `127.0.0.1`. Every `/api/*` route requires the token and Origin/Host check.
 
 ## Workflow (from PLAN.md)
