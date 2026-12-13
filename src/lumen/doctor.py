@@ -31,7 +31,8 @@ def run_doctor(settings: Settings, out: Callable[[str], None] = print) -> int:
         out(f"FAIL  embedding test: {exc}")
         if "no models loaded" in str(exc).lower() or "not loaded" in str(exc).lower():
             out(
-                f"      Load it in LM Studio (Developer page) or run: lms load {settings.embedding_model}"
+                "      Load it in LM Studio (Developer page) or run: "
+                f"lms load {settings.embedding_model}"
             )
         return 1
     out(f"OK    embedding test passed, dimension {dimension}")
