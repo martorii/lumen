@@ -212,3 +212,16 @@ def test_doctor_fails_readably_when_server_is_down() -> None:
     lines: list[str] = []
     assert run_doctor(Settings(base_url=BASE), lines.append) == 1
     assert "FAIL" in lines[-1]
+
+
+@respx.mock
+def test_doctor_hints_to_load_the_model() -> None:
+    respx.get(f"{BASE}/models").mock(
+        return_value=httpx.Response(200, json={"data": [{"id": "embed-m"}]})
+    )
+    respx.post(f"{BASE}/embeddings").mock(
+        return_value=httpx.Response(400, json={"error": "No models loaded."})
+    )
+    lines: list[str] = []
+    assert run_doctor(Settings(base_url=BASE, embedding_model="embed-m"), lines.append) == 1
+    assert "lms load embed-m" in lines[-1]
