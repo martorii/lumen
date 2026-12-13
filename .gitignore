@@ -1,0 +1,33 @@
+# Secrets and credentials (only .env.example is tracked)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*
+secrets*
+.claude/settings.local.json
+
+# Local Lumen data
+Library/
+*.lance/
+lumen.db
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+dist/
+*.egg-info/
+
+# Node
+node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+
+.DS_Store

@@ -30,6 +30,7 @@ Sets up the repo so every later step has a home, CI and a safe server from day o
 - Middleware: bind `127.0.0.1`. Require `X-Lumen-Token` (or a token cookie set from the `?token=` URL) on `/api/*`. Reject requests whose `Origin`/`Host` is not the server's own. Allow the Vite origin only when `LUMEN_DEV=1`.
 - `web/`: Vite + React + TS app that calls `GET /api/health` and shows "ok". The backend serves `web/dist` in non-dev mode.
 - Tooling: ruff, mypy, pytest, vitest, Playwright. GitHub Actions workflow (ubuntu runner; macOS-only calls such as `open` sit behind an interface faked in tests).
+- Secrets: `.gitignore` for `.env*`, keys, credentials and local data (only `.env.example` is allowed). A `pre-commit` hook runs gitleaks on staged changes. A CI job runs gitleaks over the PR and is a required check. The user turns on GitHub Secret scanning and Push protection (repo settings).
 
 **Gated tests**
 
@@ -39,6 +40,7 @@ Sets up the repo so every later step has a home, CI and a safe server from day o
 - The server binds to `127.0.0.1` only (assert the configured host).
 - vitest: the app renders the health status from a mocked fetch.
 - Playwright: start the server, open the token URL, see "ok".
+- Secrets: a fixture with a fake key makes the gitleaks scan fail, the clean repo passes, and `git check-ignore .env` succeeds.
 - CI workflow runs all of the above and is green.
 
 **Done when:** tests pass locally and in CI, and the PR is merged to `main`.
