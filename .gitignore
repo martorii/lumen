@@ -31,3 +31,7 @@ web/test-results/
 web/playwright-report/
 
 .DS_Store
+
+# gitleaks binary downloaded in CI
+/gitleaks
+/gl.tgz
