@@ -69,9 +69,9 @@ One user: the author, on their own Mac, with LM Studio running locally.
 | Freshness: manual / on-open rescan with hash skip | Simple; no watcher machinery | FSEvents watcher, scheduled rescan |
 | Hybrid search: LanceDB vector + FTS, RRF fusion | Built in, no extra model, fast | LLM rerank, cross-encoder rerank |
 | FTS tokenizer: language-neutral (simple, lowercase, ASCII folding, no stemming) | Works the same for EN/DE/ES | Per-language stemming |
-| Embeddings: LM Studio `/v1/embeddings`, default **bge-m3** (multilingual-e5 as alternative) | Documents are EN/DE/ES | nomic-embed-text (English-focused), Qwen3-Embedding |
+| Embeddings: LM Studio `/v1/embeddings`, default **text-embedding-embeddinggemma-300m** (multilingual, 768 dims, task prompts added by the adapter); Qwen3-Embedding-0.6B GGUF or bge-m3 as alternatives. The 4B MLX/DWQ build cannot serve embeddings in LM Studio | Must be a GGUF embedding model in LM Studio, small, and multilingual (EN/DE/ES) | nomic-embed-text (English-focused) |
 | Changing the embedding model triggers a full reindex | Vectors from different models are not comparable | Mixed-model tables |
-| Chat model target: 7–14B instruct, 32k context | Fast on the author's Mac. Drives the context budgets below | 20–35B, 70B+ |
+| Chat model target: 7–14B instruct, 32k context (the author's current model is the smaller `google/gemma-4-e4b`; see Risks) | Fast on the author's Mac. Drives the context budgets below | 20–35B, 70B+ |
 | Structured output: JSON-schema `response_format` + Pydantic validation + one retry with the error | Small local models break JSON sometimes | Free-text parsing |
 | Citations: file + page/section + highlighted passage | You can verify each claim in one click | File + page only, file only |
 | Chat: multi-turn, scoped to a folder or all roots, query rewrite, saved conversations | Supports follow-ups without agentic tool use | Single-shot Q&A, agentic retrieval |
@@ -140,8 +140,9 @@ FastAPI app (127.0.0.1, random port or configured)
 ## Risks and open questions
 
 - **JSON reliability of small local models** for rename fields and restructure trees. Mitigation: JSON-schema output, validation, one retry, clear error in the UI. If a model is still unreliable, recommend a specific model in the README.
+- **Small chat model:** `google/gemma-4-e4b` is smaller than the 7–14B target. Expect weaker JSON reliability and restructure quality, and check its context length in LM Studio. The ~300-file limit and prompt budgets may need lowering. Swapping models is a settings change.
 - **Restructure quality and size at ~300 files** on 32k context (about 60 tokens per summary ≈ 18k). The limit may need lowering after real use.
-- **bge-m3 / multilingual-e5 in LM Studio's embeddings endpoint**: confirm that the GGUF model loads as an embedding model and check its dimension and max input length. Spike in step 2.
+- **Embedding model in LM Studio's embeddings endpoint**: only GGUF embedding models work (an MLX build loads as a chat model and fails with "No models loaded"). Confirm the dimension and max input length with `lumen doctor`. Spike in step 2.
 - **PDF passage highlighting**: mapping chunk text to pdf.js text-layer spans can be imperfect (hyphenation, columns). Fallback: highlight the page and show the passage text alongside.
 - **LanceDB FTS API changes** between versions. Pin the version.
 - **PDF library license**: PyMuPDF is AGPL. That is fine for personal use; switch to `pypdf` or `pdfplumber` if Lumen is ever distributed.
