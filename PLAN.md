@@ -56,7 +56,7 @@ Every feature depends on models, so the abstraction is fixed before any feature 
 - `providers/base.py`: `ChatProvider` (`chat(messages, stream=False)`, `chat_json(messages, schema: type[BaseModel])`) and `EmbeddingProvider` (`embed(texts, kind: "query"|"document")`, `model_id`, `dimension`).
 - `providers/openai_compat.py`: uses `httpx` against `{base_url}/chat/completions` (with `response_format: json_schema`) and `{base_url}/embeddings`. Batches embeddings. Timeouts. Validates with Pydantic, retries once, appending the validation error to the prompt.
 - `providers/fake.py`: deterministic embeddings (hashed bag-of-words → fixed-dim vector, so similar texts are close), and scripted chat and JSON responses.
-- Settings model (base URL, chat model, embedding model) stored in SQLite with defaults (`http://localhost:1234/v1`, bge-m3).
+- Settings model (base URL, chat model, embedding model) stored in SQLite with defaults (`http://localhost:1234/v1`, `gemma-4-e4b`, `Qwen3-Embedding-4B-4bit-DWQ`).
 - `uv run lumen doctor`: checks that LM Studio is reachable, lists models, embeds a test string and reports the dimension.
 
 **Gated tests**
@@ -65,7 +65,7 @@ Every feature depends on models, so the abstraction is fixed before any feature 
 - `chat_json`: invalid JSON on the first reply → retried with the error → valid on the second reply → returns the model. Invalid twice → raises `StructuredOutputError`.
 - Connection refused → `ProviderUnavailable` with a readable message.
 - FakeProvider: same text gives the same vector, and similar texts score higher cosine similarity than unrelated ones.
-- *Manual check:* `uv run lumen doctor` against your LM Studio with bge-m3 loaded prints the model list and the embedding dimension. **This is the spike for the "bge-m3 in LM Studio" risk.**
+- *Manual check:* `uv run lumen doctor` against your LM Studio with the Qwen3 embedding model loaded prints the model list and the embedding dimension. **This is the spike for the "embedding model in LM Studio" risk.**
 
 **Done when:** tests pass, the PR is merged to `main`, and the manual doctor check has been reported to the user.
 
@@ -157,7 +157,7 @@ Completes the first end-to-end slice: add root → index → search → open the
 - With RRF, a doc ranked high in both lists beats one ranked high in only one (fusion is applied).
 - DE and ES queries match DE and ES fixture text through FTS (accent folding).
 - Playwright: index the fixture root, search, click a result, see the file text.
-- *Manual check:* search your own folder with bge-m3 in LM Studio.
+- *Manual check:* search your own folder with the Qwen3 embedding model in LM Studio.
 
 **Done when:** tests pass, the PR is merged to `main`.
 

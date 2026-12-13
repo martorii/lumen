@@ -19,6 +19,19 @@ from .base import (
 
 # Some embedding models want a task prefix. bge-m3 needs none.
 E5_PREFIXES: dict[EmbeddingKind, str] = {"query": "query: ", "document": "passage: "}
+# Qwen3-Embedding: queries carry an instruction, documents are embedded as they are.
+QWEN3_QUERY_PREFIX = (
+    "Instruct: Given a search query, retrieve relevant passages that answer the query\nQuery: "
+)
+
+
+def embedding_prefix(model: str, kind: EmbeddingKind) -> str:
+    name = model.lower()
+    if "qwen3-embedding" in name:
+        return QWEN3_QUERY_PREFIX if kind == "query" else ""
+    if "e5" in name:
+        return E5_PREFIXES[kind]
+    return ""
 
 
 class OpenAICompatibleProvider:
@@ -129,7 +142,7 @@ class OpenAICompatibleProvider:
         return self._dimension
 
     def embed(self, texts: Sequence[str], kind: EmbeddingKind) -> list[list[float]]:
-        prefix = E5_PREFIXES[kind] if "e5" in self.embedding_model.lower() else ""
+        prefix = embedding_prefix(self.embedding_model, kind)
         vectors: list[list[float]] = []
         for start in range(0, len(texts), self.embed_batch_size):
             batch = [prefix + t for t in texts[start : start + self.embed_batch_size]]

@@ -12,8 +12,8 @@ DEFAULT_DATA_DIR = Path.home() / "Library" / "Application Support" / "Lumen"
 
 class Settings(BaseModel):
     base_url: str = "http://localhost:1234/v1"
-    chat_model: str = "qwen2.5-14b-instruct"
-    embedding_model: str = "text-embedding-bge-m3"
+    chat_model: str = "gemma-4-e4b"
+    embedding_model: str = "Qwen3-Embedding-4B-4bit-DWQ"
 
 
 class SettingsStore:
