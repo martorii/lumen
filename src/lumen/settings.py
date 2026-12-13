@@ -13,7 +13,7 @@ DEFAULT_DATA_DIR = Path.home() / "Library" / "Application Support" / "Lumen"
 class Settings(BaseModel):
     base_url: str = "http://localhost:1234/v1"
     chat_model: str = "google/gemma-4-e4b"
-    embedding_model: str = "qwen3-embedding-4b-dwq"
+    embedding_model: str = "text-embedding-nomic-embed-text-v1.5"
 
 
 class SettingsStore:

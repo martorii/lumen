@@ -56,7 +56,7 @@ Every feature depends on models, so the abstraction is fixed before any feature 
 - `providers/base.py`: `ChatProvider` (`chat(messages, stream=False)`, `chat_json(messages, schema: type[BaseModel])`) and `EmbeddingProvider` (`embed(texts, kind: "query"|"document")`, `model_id`, `dimension`).
 - `providers/openai_compat.py`: uses `httpx` against `{base_url}/chat/completions` (with `response_format: json_schema`) and `{base_url}/embeddings`. Batches embeddings. Timeouts. Validates with Pydantic, retries once, appending the validation error to the prompt.
 - `providers/fake.py`: deterministic embeddings (hashed bag-of-words → fixed-dim vector, so similar texts are close), and scripted chat and JSON responses.
-- Settings model (base URL, chat model, embedding model) stored in SQLite with defaults (`http://localhost:1234/v1`, `google/gemma-4-e4b`, `qwen3-embedding-4b-dwq`).
+- Settings model (base URL, chat model, embedding model) stored in SQLite with defaults (`http://localhost:1234/v1`, `google/gemma-4-e4b`, `text-embedding-nomic-embed-text-v1.5`).
 - `uv run lumen doctor`: checks that LM Studio is reachable, lists models, embeds a test string and reports the dimension.
 
 **Gated tests**

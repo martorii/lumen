@@ -25,10 +25,19 @@ QWEN3_QUERY_PREFIX = (
 )
 
 
+# nomic-embed-text requires these task prefixes.
+NOMIC_PREFIXES: dict[EmbeddingKind, str] = {
+    "query": "search_query: ",
+    "document": "search_document: ",
+}
+
+
 def embedding_prefix(model: str, kind: EmbeddingKind) -> str:
     name = model.lower()
     if "qwen3-embedding" in name:
         return QWEN3_QUERY_PREFIX if kind == "query" else ""
+    if "nomic-embed" in name:
+        return NOMIC_PREFIXES[kind]
     if "e5" in name:
         return E5_PREFIXES[kind]
     return ""

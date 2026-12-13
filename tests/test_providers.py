@@ -110,6 +110,19 @@ def test_qwen3_embedding_prefixes_queries_only() -> None:
     assert document == "rent"
 
 
+@respx.mock
+def test_nomic_embeddings_get_search_prefixes() -> None:
+    route = respx.post(f"{BASE}/embeddings").mock(
+        return_value=httpx.Response(200, json={"data": [{"index": 0, "embedding": [0.0]}]})
+    )
+    nomic = OpenAICompatibleProvider(BASE, "c", "text-embedding-nomic-embed-text-v1.5")
+    nomic.embed(["rent"], "query")
+    nomic.embed(["rent"], "document")
+    query, document = (json.loads(c.request.content)["input"][0] for c in route.calls)
+    assert query == "search_query: rent"
+    assert document == "search_document: rent"
+
+
 # -- chat_json retry ---------------------------------------------------------------------
 
 
