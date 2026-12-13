@@ -1,3 +1,6 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig } from "@playwright/test";
 
 const port = 8799;
@@ -14,6 +17,9 @@ export default defineConfig({
     cwd: ".",
     url: `http://127.0.0.1:${port}/?token=${token}`,
     reuseExistingServer: false,
-    env: { LUMEN_PORT: String(port), LUMEN_TOKEN: token, LUMEN_NO_BROWSER: "1" },
+    env: {
+      LUMEN_DATA_DIR: mkdtempSync(join(tmpdir(), "lumen-e2e-data-")),
+      LUMEN_PORT: String(port), LUMEN_TOKEN: token, LUMEN_NO_BROWSER: "1",
+    },
   },
 });
