@@ -12,7 +12,7 @@ All models run locally in LM Studio behind a provider interface, so Ollama or An
 
 - Backend: Python 3.12, FastAPI, uv, LanceDB (pinned), SQLite, PyMuPDF, httpx, Pydantic. Code in `src/lumen/`.
 - Frontend: React + TypeScript + Vite in `web/`. Design tokens and specs in `docs/design/` (from Claude Design, step 6).
-- Models: LM Studio OpenAI-compatible server (`http://localhost:1234/v1`), chat model `gemma-4-e4b`, embeddings `Qwen3-Embedding-4B-4bit-DWQ`.
+- Models: LM Studio OpenAI-compatible server (`http://localhost:1234/v1`), chat model `google/gemma-4-e4b`, embeddings `qwen3-embedding-4b-dwq`.
 
 ## Commands
 

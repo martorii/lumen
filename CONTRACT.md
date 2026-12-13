@@ -69,9 +69,9 @@ One user: the author, on their own Mac, with LM Studio running locally.
 | Freshness: manual / on-open rescan with hash skip | Simple; no watcher machinery | FSEvents watcher, scheduled rescan |
 | Hybrid search: LanceDB vector + FTS, RRF fusion | Built in, no extra model, fast | LLM rerank, cross-encoder rerank |
 | FTS tokenizer: language-neutral (simple, lowercase, ASCII folding, no stemming) | Works the same for EN/DE/ES | Per-language stemming |
-| Embeddings: LM Studio `/v1/embeddings`, default **Qwen3-Embedding-4B-4bit-DWQ** (queries get an instruction prefix; bge-m3 or multilingual-e5 as alternatives) | Multilingual (EN/DE/ES), already installed on the author's Mac | nomic-embed-text (English-focused) |
+| Embeddings: LM Studio `/v1/embeddings`, default **qwen3-embedding-4b-dwq** (queries get an instruction prefix; bge-m3 or multilingual-e5 as alternatives) | Multilingual (EN/DE/ES), already installed on the author's Mac | nomic-embed-text (English-focused) |
 | Changing the embedding model triggers a full reindex | Vectors from different models are not comparable | Mixed-model tables |
-| Chat model target: 7–14B instruct, 32k context (the author's current model is the smaller `gemma-4-e4b`; see Risks) | Fast on the author's Mac. Drives the context budgets below | 20–35B, 70B+ |
+| Chat model target: 7–14B instruct, 32k context (the author's current model is the smaller `google/gemma-4-e4b`; see Risks) | Fast on the author's Mac. Drives the context budgets below | 20–35B, 70B+ |
 | Structured output: JSON-schema `response_format` + Pydantic validation + one retry with the error | Small local models break JSON sometimes | Free-text parsing |
 | Citations: file + page/section + highlighted passage | You can verify each claim in one click | File + page only, file only |
 | Chat: multi-turn, scoped to a folder or all roots, query rewrite, saved conversations | Supports follow-ups without agentic tool use | Single-shot Q&A, agentic retrieval |
@@ -140,7 +140,7 @@ FastAPI app (127.0.0.1, random port or configured)
 ## Risks and open questions
 
 - **JSON reliability of small local models** for rename fields and restructure trees. Mitigation: JSON-schema output, validation, one retry, clear error in the UI. If a model is still unreliable, recommend a specific model in the README.
-- **Small chat model:** `gemma-4-e4b` is smaller than the 7–14B target. Expect weaker JSON reliability and restructure quality, and check its context length in LM Studio. The ~300-file limit and prompt budgets may need lowering. Swapping models is a settings change.
+- **Small chat model:** `google/gemma-4-e4b` is smaller than the 7–14B target. Expect weaker JSON reliability and restructure quality, and check its context length in LM Studio. The ~300-file limit and prompt budgets may need lowering. Swapping models is a settings change.
 - **Restructure quality and size at ~300 files** on 32k context (about 60 tokens per summary ≈ 18k). The limit may need lowering after real use.
 - **Qwen3-Embedding in LM Studio's embeddings endpoint**: confirm that the model loads as an embedding model and check its dimension (expected 2560) and max input length. Spike in step 2.
 - **PDF passage highlighting**: mapping chunk text to pdf.js text-layer spans can be imperfect (hyphenation, columns). Fallback: highlight the page and show the passage text alongside.

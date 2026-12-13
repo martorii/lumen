@@ -102,7 +102,7 @@ def test_qwen3_embedding_prefixes_queries_only() -> None:
     route = respx.post(f"{BASE}/embeddings").mock(
         return_value=httpx.Response(200, json={"data": [{"index": 0, "embedding": [0.0]}]})
     )
-    qwen = OpenAICompatibleProvider(BASE, "c", "Qwen3-Embedding-4B-4bit-DWQ")
+    qwen = OpenAICompatibleProvider(BASE, "c", "qwen3-embedding-4b-dwq")
     qwen.embed(["rent"], "query")
     qwen.embed(["rent"], "document")
     query, document = (json.loads(c.request.content)["input"][0] for c in route.calls)
