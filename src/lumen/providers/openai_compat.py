@@ -32,10 +32,17 @@ NOMIC_PREFIXES: dict[EmbeddingKind, str] = {
 }
 
 
+# EmbeddingGemma task prompts (from the model card).
+GEMMA_QUERY_PREFIX = "task: search result | query: "
+GEMMA_DOCUMENT_PREFIX = "title: none | text: "
+
+
 def embedding_prefix(model: str, kind: EmbeddingKind) -> str:
     name = model.lower()
     if "qwen3-embedding" in name:
         return QWEN3_QUERY_PREFIX if kind == "query" else ""
+    if "embeddinggemma" in name:
+        return GEMMA_QUERY_PREFIX if kind == "query" else GEMMA_DOCUMENT_PREFIX
     if "nomic-embed" in name:
         return NOMIC_PREFIXES[kind]
     if "e5" in name:

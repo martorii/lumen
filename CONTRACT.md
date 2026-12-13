@@ -69,7 +69,7 @@ One user: the author, on their own Mac, with LM Studio running locally.
 | Freshness: manual / on-open rescan with hash skip | Simple; no watcher machinery | FSEvents watcher, scheduled rescan |
 | Hybrid search: LanceDB vector + FTS, RRF fusion | Built in, no extra model, fast | LLM rerank, cross-encoder rerank |
 | FTS tokenizer: language-neutral (simple, lowercase, ASCII folding, no stemming) | Works the same for EN/DE/ES | Per-language stemming |
-| Embeddings: LM Studio `/v1/embeddings`, interim default **text-embedding-nomic-embed-text-v1.5** (task prefixes added by the adapter); planned: **Qwen3-Embedding-0.6B GGUF** (multilingual). The 4B MLX/DWQ build cannot serve embeddings in LM Studio | Must run as a GGUF embedding model in LM Studio; nomic is English-focused, so DE/ES search is weaker until the swap | nomic-embed-text (English-focused) |
+| Embeddings: LM Studio `/v1/embeddings`, default **text-embedding-embeddinggemma-300m** (multilingual, 768 dims, task prompts added by the adapter); Qwen3-Embedding-0.6B GGUF or bge-m3 as alternatives. The 4B MLX/DWQ build cannot serve embeddings in LM Studio | Must be a GGUF embedding model in LM Studio, small, and multilingual (EN/DE/ES) | nomic-embed-text (English-focused) |
 | Changing the embedding model triggers a full reindex | Vectors from different models are not comparable | Mixed-model tables |
 | Chat model target: 7–14B instruct, 32k context (the author's current model is the smaller `google/gemma-4-e4b`; see Risks) | Fast on the author's Mac. Drives the context budgets below | 20–35B, 70B+ |
 | Structured output: JSON-schema `response_format` + Pydantic validation + one retry with the error | Small local models break JSON sometimes | Free-text parsing |

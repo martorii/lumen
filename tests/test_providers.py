@@ -123,6 +123,19 @@ def test_nomic_embeddings_get_search_prefixes() -> None:
     assert document == "search_document: rent"
 
 
+@respx.mock
+def test_embeddinggemma_gets_task_prompts() -> None:
+    route = respx.post(f"{BASE}/embeddings").mock(
+        return_value=httpx.Response(200, json={"data": [{"index": 0, "embedding": [0.0]}]})
+    )
+    gemma = OpenAICompatibleProvider(BASE, "c", "text-embedding-embeddinggemma-300m")
+    gemma.embed(["rent"], "query")
+    gemma.embed(["rent"], "document")
+    query, document = (json.loads(c.request.content)["input"][0] for c in route.calls)
+    assert query == "task: search result | query: rent"
+    assert document == "title: none | text: rent"
+
+
 # -- chat_json retry ---------------------------------------------------------------------
 
 
