@@ -231,3 +231,27 @@ def test_migrations_are_idempotent(tmp_path: Path) -> None:
     assert {"roots", "files", "settings"} <= tables and version >= 1
     with Database(tmp_path).connect() as conn:  # second open must not fail or re-run
         assert conn.execute("PRAGMA user_version").fetchone()[0] == version
+
+
+# -- macOS privacy blocks ----------------------------------------------------------------
+
+
+def test_permission_errors_become_a_readable_403(
+    client: TestClient, root: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    def blocked(*args: object, **kwargs: object) -> None:
+        raise PermissionError(1, "Operation not permitted")
+
+    monkeypatch.setattr("lumen.routes.os.scandir", blocked)
+    r = client.get("/api/fs/list", params={"path": str(root)})
+    assert r.status_code == 403 and "Privacy & Security" in r.json()["detail"]
+
+    monkeypatch.setattr("lumen.routes.os.listdir", blocked)
+    other = tmp_path / "other"
+    other.mkdir()
+    r = client.post("/api/roots", json={"path": str(other)})
+    assert r.status_code == 403 and "Privacy & Security" in r.json()["detail"]
+
+    monkeypatch.setattr(Path, "read_text", blocked)
+    r = client.get("/api/fs/text", params={"path": str(root / "a.txt")})
+    assert r.status_code == 403

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import os
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
@@ -17,6 +19,21 @@ from .settings import SettingsStore
 TEXT_PREVIEW_LIMIT = 1_000_000  # bytes
 
 router = APIRouter(prefix="/api")
+
+MACOS_BLOCKED = (
+    "macOS blocked access to this folder. Give your terminal app permission in "
+    "System Settings > Privacy & Security > Files and Folders (or Full Disk Access), "
+    "then restart Lumen."
+)
+
+
+@contextmanager
+def permission_guard() -> Iterator[None]:
+    """Turn a macOS privacy block (EPERM/EACCES) into a readable 403 instead of a crash."""
+    try:
+        yield
+    except PermissionError as exc:
+        raise HTTPException(403, MACOS_BLOCKED) from exc
 
 
 class PathBody(BaseModel):
@@ -66,9 +83,11 @@ def add_root(body: PathBody, request: Request) -> dict[str, object]:
     candidate = Path(body.path)
     if not candidate.is_absolute() or ".." in candidate.parts:
         raise HTTPException(400, "Enter an absolute folder path.")
-    resolved = candidate.resolve()
-    if not resolved.is_dir():
-        raise HTTPException(400, f"{resolved} is not a folder.")
+    with permission_guard():
+        resolved = candidate.resolve()
+        if not resolved.is_dir():
+            raise HTTPException(400, f"{resolved} is not a folder.")
+        os.listdir(resolved)  # fails fast if macOS will not let us read it
     with _db(request).connect() as conn:
         for existing in _root_paths(conn):
             if resolved == existing or existing in resolved.parents or resolved in existing.parents:
@@ -94,31 +113,33 @@ def remove_root(root_id: int, request: Request) -> None:
 @router.get("/fs/list")
 def fs_list(path: str, request: Request) -> list[dict[str, object]]:
     resolved, root, ignore = _checked(request, path)
-    if not resolved.is_dir():
-        raise HTTPException(404, "Not a folder.")
     entries: list[dict[str, object]] = []
-    with os.scandir(resolved) as it:
-        for entry in it:
-            if is_ignored(entry.name, ignore):
-                continue
-            target = Path(entry.path)
-            if entry.is_symlink():
-                real = target.resolve()
-                if real != root and root not in real.parents:
-                    continue  # a symlink leading out of the root is not listed
-            try:
-                stat = entry.stat()
-            except OSError:
-                continue
-            entries.append(
-                {
-                    "name": entry.name,
-                    "path": str(target),
-                    "is_dir": entry.is_dir(),
-                    "size": stat.st_size,
-                    "mtime": stat.st_mtime,
-                }
-            )
+    with permission_guard():
+        if not resolved.is_dir():
+            raise HTTPException(404, "Not a folder.")
+        with os.scandir(resolved) as it:
+            for entry in it:
+                if is_ignored(entry.name, ignore):
+                    continue
+                target = Path(entry.path)
+                try:
+                    if entry.is_symlink():
+                        real = target.resolve()
+                        if real != root and root not in real.parents:
+                            continue  # a symlink leading out of the root is not listed
+                    stat = entry.stat()
+                    is_dir = entry.is_dir()
+                except OSError:
+                    continue  # one unreadable entry must not break the whole listing
+                entries.append(
+                    {
+                        "name": entry.name,
+                        "path": str(target),
+                        "is_dir": is_dir,
+                        "size": stat.st_size,
+                        "mtime": stat.st_mtime,
+                    }
+                )
     entries.sort(key=lambda e: (not e["is_dir"], str(e["name"]).lower()))
     return entries
 
@@ -126,14 +147,15 @@ def fs_list(path: str, request: Request) -> list[dict[str, object]]:
 @router.get("/fs/text")
 def fs_text(path: str, request: Request) -> dict[str, object]:
     resolved, _, _ = _checked(request, path)
-    if not resolved.is_file():
-        raise HTTPException(404, "Not a file.")
-    if resolved.stat().st_size > TEXT_PREVIEW_LIMIT:
-        raise HTTPException(413, "File is too large to preview (limit 1 MB).")
-    try:
-        text = resolved.read_text(encoding="utf-8")
-    except UnicodeDecodeError as exc:
-        raise HTTPException(415, "Not a UTF-8 text file.") from exc
+    with permission_guard():
+        if not resolved.is_file():
+            raise HTTPException(404, "Not a file.")
+        if resolved.stat().st_size > TEXT_PREVIEW_LIMIT:
+            raise HTTPException(413, "File is too large to preview (limit 1 MB).")
+        try:
+            text = resolved.read_text(encoding="utf-8")
+        except UnicodeDecodeError as exc:
+            raise HTTPException(415, "Not a UTF-8 text file.") from exc
     return {"path": str(resolved), "text": text}
 
 
