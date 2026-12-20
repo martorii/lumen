@@ -115,7 +115,9 @@ FastAPI app (127.0.0.1, random port or configured)
 **Storage** (all under `~/Library/Application Support/Lumen/`):
 
 - `lancedb/`: table `chunks` with `chunk_id`, `file_id`, `root_id`, `path` (absolute, used for prefix scoping), `rel_path`, `ext`, `text`, `vector` (dimension from the embedding model), `page` (PDF, nullable), `heading_path` (MD, nullable), `line_start`/`line_end` (text, nullable), `char_start`/`char_end` within the extracted text, `content_hash`, `embed_model`. FTS index on `text`.
-- `lumen.db` (SQLite): `roots`, `files` (path, size, mtime, content_hash, status such as `indexed` / `no_text` / `error`), `summaries` (content_hash → summary, model), `conversations`, `messages` (with cited chunk ids), `journal_batches`, `journal_ops` (op type, from, to, status), `settings`.
+- `lumen.db` (SQLite): `roots`, `files` (path, size, mtime, content_hash, status such as `indexed` / `no_text` / `unsupported` / `error`, and `chunk_count`), `index_meta` (the embedding model the index was built with), `summaries` (content_hash → summary, model), `conversations`, `messages` (with cited chunk ids), `journal_batches`, `journal_ops` (op type, from, to, status), `settings`.
+
+**Indexing:** a rescan skips a file when its size and mtime match, and re-hashes it otherwise; only changed content is re-embedded. Changing the embedding model rebuilds the whole table (all roots), since vectors from different models don't mix. Progress is polled from `GET /api/index/status`; `POST /api/roots/{id}/rescan` starts a background rescan. Symlinks are not followed.
 
 **Chunking:** chunks target about 400–600 tokens with about 15% overlap. Markdown splits on headings and keeps `heading_path`. PDFs never cross pages, so each chunk has one page. Code and text split on blank lines and record line ranges.
 

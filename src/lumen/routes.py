@@ -12,9 +12,11 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
 from .db import Database
+from .index import Indexer
 from .opener import Opener
 from .paths import PathNotAllowed, ignored_names, is_ignored, safe_path
 from .settings import SettingsStore
+from .vectorstore import VectorStore
 
 TEXT_PREVIEW_LIMIT = 1_000_000  # bytes
 
@@ -43,6 +45,16 @@ class PathBody(BaseModel):
 def _db(request: Request) -> Database:
     db: Database = request.app.state.db
     return db
+
+
+def _indexer(request: Request) -> Indexer:
+    indexer: Indexer = request.app.state.indexer
+    return indexer
+
+
+def _store(request: Request) -> VectorStore:
+    store: VectorStore = request.app.state.store
+    return store
 
 
 def _opener(request: Request) -> Opener:
@@ -105,6 +117,26 @@ def remove_root(root_id: int, request: Request) -> None:
         deleted = conn.execute("DELETE FROM roots WHERE id = ?", (root_id,)).rowcount
     if not deleted:
         raise HTTPException(404, "No such root.")
+    _store(request).delete_root(root_id)
+
+
+# -- Indexing -----------------------------------------------------------------------------
+
+
+@router.post("/roots/{root_id}/rescan", status_code=202)
+def rescan_root(root_id: int, request: Request) -> dict[str, bool]:
+    """Start a background rescan of one root. Poll GET /api/index/status for progress."""
+    with _db(request).connect() as conn:
+        if conn.execute("SELECT 1 FROM roots WHERE id = ?", (root_id,)).fetchone() is None:
+            raise HTTPException(404, "No such root.")
+    if not _indexer(request).start(root_id):
+        raise HTTPException(409, "A rescan is already running.")
+    return {"started": True}
+
+
+@router.get("/index/status")
+def index_status(request: Request) -> dict[str, object]:
+    return _indexer(request).status()
 
 
 # -- File system --------------------------------------------------------------------------

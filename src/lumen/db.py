@@ -35,6 +35,13 @@ MIGRATIONS: list[str] = [
     );
     CREATE INDEX files_root ON files(root_id);
     """,
+    """
+    ALTER TABLE files ADD COLUMN chunk_count INTEGER NOT NULL DEFAULT 0;
+    CREATE TABLE index_meta (
+        key   TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+    );
+    """,
 ]
 
 

@@ -12,6 +12,17 @@ export interface Entry {
   mtime: number;
 }
 
+export interface IndexStatus {
+  state: "idle" | "running" | "done" | "error";
+  root_id: number | null;
+  files_total: number;
+  files_done: number;
+  files_failed: number;
+  current: string | null;
+  error: string | null;
+  stale: boolean;
+}
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);
   if (!response.ok) {
@@ -36,6 +47,8 @@ export const api = {
   roots: () => request<Root[]>("/api/roots"),
   addRoot: (path: string) => request<Root>("/api/roots", json({ path })),
   removeRoot: (id: number) => request<void>(`/api/roots/${id}`, { method: "DELETE" }),
+  rescan: (id: number) => request<{ started: boolean }>(`/api/roots/${id}/rescan`, { method: "POST" }),
+  indexStatus: () => request<IndexStatus>("/api/index/status"),
   list: (path: string) => request<Entry[]>(`/api/fs/list?path=${encodeURIComponent(path)}`),
   text: (path: string) =>
     request<{ path: string; text: string }>(`/api/fs/text?path=${encodeURIComponent(path)}`),
