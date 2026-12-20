@@ -7,6 +7,7 @@ dependencies = [
     "fastapi>=0.115",
     "httpx>=0.29.0",
     "pydantic>=2.14.4",
+    "pymupdf>=1.28,<1.29",
     "uvicorn>=0.32",
 ]
 
@@ -16,6 +17,7 @@ lumen = "lumen.cli:main"
 [dependency-groups]
 dev = [
     "httpx>=0.27",
+    "hypothesis>=6.177.1",
     "mypy>=1.13",
     "pre-commit>=4.0",
     "pytest>=8.3",
