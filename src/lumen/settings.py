@@ -1,4 +1,4 @@
-"""Persistent settings in SQLite. Step 2 adds the full schema and migrations around this."""
+"""Persistent settings stored in the `settings` table (schema comes from db.migrate)."""
 
 from __future__ import annotations
 
@@ -7,21 +7,21 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-DEFAULT_DATA_DIR = Path.home() / "Library" / "Application Support" / "Lumen"
+from .db import DEFAULT_DATA_DIR, migrate
 
 
 class Settings(BaseModel):
     base_url: str = "http://localhost:1234/v1"
     chat_model: str = "google/gemma-4-e4b"
     embedding_model: str = "text-embedding-embeddinggemma-300m"
+    # Extra folder or file names to hide, comma-separated. Dotfiles are always hidden.
+    ignore_names: str = ""
 
 
 class SettingsStore:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self.conn = conn
-        conn.execute(
-            "CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
-        )
+        migrate(conn)
 
     @classmethod
     def open(cls, data_dir: Path = DEFAULT_DATA_DIR) -> SettingsStore:

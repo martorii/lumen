@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Browser } from "./Browser";
 
 type Health = "loading" | "ok" | "error";
 
@@ -16,6 +17,7 @@ export function App() {
     <main>
       <h1>Lumen</h1>
       <p data-testid="health">{health}</p>
+      {health === "ok" && <Browser />}
     </main>
   );
 }
