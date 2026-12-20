@@ -9,6 +9,7 @@ tokenizer dependency.
 
 from __future__ import annotations
 
+import math
 import re
 from bisect import bisect_right
 from dataclasses import dataclass
@@ -28,7 +29,7 @@ _FENCE = re.compile(r"^[ \t]*(```|~~~)")
 
 
 def estimate_tokens(text: str) -> int:
-    return -(-len(text) // CHARS_PER_TOKEN)
+    return math.ceil(len(text) / CHARS_PER_TOKEN)
 
 
 @dataclass(frozen=True)
